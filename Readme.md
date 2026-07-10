@@ -10,3 +10,7 @@ Firmware for my custom dmx hardware.
 4. `cmake -B . ../`
 5. `make`
 6. enjoy!
+
+## Credit
+
+pio files taken from [jostlowe/Pico-DMX](https://github.com/jostlowe/Pico-DMX)
