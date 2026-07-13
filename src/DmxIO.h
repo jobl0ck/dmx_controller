@@ -33,8 +33,7 @@ public:
     enum return_code {
         SUCCESS = 0,
         ERR_NO_SM_AVAILABLE = -1,
-        ERR_INSUFFICIENT_PRGM_MEM = -2,
-        ERR_NO_DMA_AVAILABLE = -3
+        ERR_NO_DMA_AVAILABLE = -2
     };
 
     return_code begin(uint out_pin, uint in_pin, uint out_prgm_offset, uint in_prgm_offset, PIO pio = pio0);
