@@ -31,7 +31,7 @@ int main() {
     uint8_t i = 0;
 
     while (true) {
-        while(io.busy()) {}
+        while(io.busy()) {tight_loop_contents();}
 
         //memset(&universe[1], i++, DMX_UNIVERSE_SIZE);
         io.write((uint8_t*)&universe, DMX_UNIVERSE_SIZE+1);
