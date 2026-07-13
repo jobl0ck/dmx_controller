@@ -114,5 +114,5 @@ void DmxIO::setup_input() {
 void DmxIO::end() {
     pio_sm_set_enabled(_pio, _sm, false);
     dma_channel_unclaim(_dma);
-    pio_sm_unclaim(_pio, _sm)
+    pio_sm_unclaim(_pio, _sm);
 }
