@@ -57,6 +57,7 @@ Error codes:
 - 0x03 Invalid Universe Mode (reading in non input mode, writing in non output mode)
 - 0x04 Read Timeout reached
 - 0x05 Output Busy
+- 0x06 Invalid Universe Id
 - 0xff Unknown Error
 
 ## Credit
