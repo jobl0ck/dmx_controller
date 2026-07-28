@@ -179,7 +179,6 @@ void DmxIO::read(volatile uint8_t *buffer) {
 }
 
 void dmxinput_dma_handler() {
-    printf("DMA INTERUPT!!!");
     for (int i = 0; i < NUM_DMA_CHANS; i++) {
         if (active_ios[i] != nullptr && (dma_hw->ints0 & (1u<<i))) {
             dma_hw->ints0 = 1u << i;
