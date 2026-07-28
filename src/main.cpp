@@ -7,6 +7,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "DmxIO.h"
+#include "WrappedIO.h"
 #include "pico/stdlib.h"
 #include "hardware/pio.h"
 
@@ -16,6 +17,65 @@
 uint8_t universe[DMX_UNIVERSE_SIZE+1];
 
 #define LED_PIN 18
+
+WrappedIO ios[4];
+
+enum ErrorCode {
+    SUCCESS = 0x00,
+    INVALID_PACKET_ID = 0x01,
+    INVALID_MODE_ID = 0x02,
+    INVALID_UNIVERSE_MODE = 0x03,
+    READ_TIMEOUT_REACHED = 0x04,
+    OUTPUT_BUSY = 0x05,
+    INVALID_UNIVERSE_ID = 0x06,
+    UNKNOWN_ERROR = 0xff,
+};
+
+ErrorCode cmd_loop() {
+    uint8_t command = stdio_getchar();
+    uint8_t universe_id = stdio_getchar();
+
+    if (universe_id > 1){
+        return INVALID_UNIVERSE_ID;
+    }
+
+    WrappedIO::ErrorCode res;
+    WrappedIO::IOMode mode;
+    universe_buf buf = {0};
+
+    switch (command) {
+    case 0xff:
+        mode = (WrappedIO::IOMode)(stdio_getchar());
+
+        res = ios[universe_id].change_mode(mode);
+        if (res != WrappedIO::SUCCESS) {
+            return (ErrorCode)res;
+        }
+        printf("\xbb");
+        break;
+    case 0x01:
+        fread(&buf, 1, sizeof(buf), stdin);
+
+        res = ios[universe_id].send(&buf);
+        if (res != WrappedIO::SUCCESS) {
+            return (ErrorCode)res;
+        }
+        printf("\xbb");
+        break;
+    case 0x02:
+        res = ios[universe_id].blocking_read(&buf);
+        
+        if (res != WrappedIO::SUCCESS) {
+            return (ErrorCode)res;
+        }
+
+        printf("\xbb");
+        fwrite(&buf, 1, sizeof(buf), stdout);
+        break;
+    }
+
+    return SUCCESS;
+}
 
 int main() {
     stdio_init_all();
@@ -32,71 +92,21 @@ int main() {
 
     DmxIO::return_code result = io.begin(13, 15, 14, out_prgm_offset, in_prgm_offset, pio);
 
-    printf("result: %d", result);
-    
-    bool status = false;
+    // initialize ios
 
-    while (1){
-        puts("enter out");
-        io.set_status(OUTPUT);
-        puts("entered out");
+    ios[0].begin(13, 15, 14, out_prgm_offset, in_prgm_offset);
+    // TODO: other ios
 
-        for (uint8_t i = 0; i < 0xf; i++) {
-            puts("iter start");
-            while(io.busy()) {tight_loop_contents();}
-            memset(&universe[1], i, DMX_UNIVERSE_SIZE);
-            puts("write");
-            io.write((uint8_t*)&universe, DMX_UNIVERSE_SIZE+1);
-
-            gpio_put(LED_PIN, status = !status);
-
-            printf("Write %d\n", i);
+    // now start handling commands
+    while (1) {
+        switch(ErrorCode code = cmd_loop()) {
+        case SUCCESS:
+            continue;
+        default:
+            putchar(0xaa);
+            putchar((uint8_t)code);
         }
-
-        puts("idle start");
-        io.set_status(IDLE);
-        sleep_ms(2000);
-
-        /*
-
-        uint8_t i = 0;
-
-        while (true) {
-            while(io.busy()) {tight_loop_contents();}
-
-            memset(&universe[1], i++, DMX_UNIVERSE_SIZE);
-            io.write((uint8_t*)&universe, DMX_UNIVERSE_SIZE+1);
-            pico_set_led(i&1);
-        }
-        */
-
-        puts("enter in");
-
-        io.set_status(INPUT);
-
-        puts("entered in");
-
-
-        //uint8_t universe[DMX_UNIVERSE_SIZE+1] = {0};
-
-        for (uint8_t i = 0; i < 0xf; i++) {
-            puts("in iter");
-            io.read((uint8_t*)&universe);
-            
-            printf("Received Universe: ");
-            //for (int i = 0; i < sizeof(universe); i++) {
-            //    printf("%02x", universe[i]);
-            //}
-            printf("%02x %02x %02x %02x %02x %ld", universe[0], universe[1], universe[2], universe[511], universe[512], io._last_packet_timestamp);
-            printf("\n");
-
-            //pico_set_led();
-            gpio_put(LED_PIN, status = !status);
-        }
-
-        puts("idle start");
-        io.set_status(IDLE);
-        sleep_ms(2000);
+        fflush(stdout);
     }
 
     return 0;
