@@ -88,13 +88,9 @@ int main() {
     uint out_prgm_offset = pio_add_program(pio, &DmxOutput_program);
     uint in_prgm_offset = pio_add_program(pio, &DmxInput_program);
 
-    DmxIO io;
-
-    DmxIO::return_code result = io.begin(13, 15, 14, out_prgm_offset, in_prgm_offset, pio);
-
     // initialize ios
 
-    ios[0].begin(13, 15, 14, out_prgm_offset, in_prgm_offset);
+    ios[0].begin(13, 15, 14, out_prgm_offset, in_prgm_offset, pio);
     // TODO: other ios
 
     // now start handling commands
