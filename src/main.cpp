@@ -94,14 +94,19 @@ int main() {
     // TODO: other ios
 
     // now start handling commands
+    bool led = true;
+
     while (1) {
-        switch(ErrorCode code = cmd_loop()) {
-        case SUCCESS:
-            continue;
-        default:
+        ErrorCode code = cmd_loop();
+        
+        if (code != SUCCESS) {
             putchar((uint8_t)code);
         }
+
         fflush(stdout);
+
+        gpio_put(LED_PIN, led);
+        led = !led;
     }
 
     return 0;
