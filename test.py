@@ -17,14 +17,12 @@ def send_cmd_payload(payload : bytes):
     s.write(payload)
 
     resp_code = s.read(1)[0]
-    if resp_code == 0xbb:
+    if resp_code == 0x00:
         print("success")
         return
-    elif resp_code == 0xaa:
-        print(f"ERROR: {Error(s.read(1)[0])}")
-        return
     else:
-        print("invalid response code:", resp_code)
+        print(f"ERROR: {Error(resp_code)}")
+        return
 
 send_cmd_payload(b"\xff\x00\x01")
 

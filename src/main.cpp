@@ -51,7 +51,7 @@ ErrorCode cmd_loop() {
         if (res != WrappedIO::SUCCESS) {
             return (ErrorCode)res;
         }
-        printf("\xbb");
+        putchar(0);
         break;
     case 0x01:
         fread(&buf, 1, sizeof(buf), stdin);
@@ -60,7 +60,7 @@ ErrorCode cmd_loop() {
         if (res != WrappedIO::SUCCESS) {
             return (ErrorCode)res;
         }
-        printf("\xbb");
+        putchar(0);
         break;
     case 0x02:
         res = ios[universe_id].blocking_read(&buf);
@@ -69,7 +69,7 @@ ErrorCode cmd_loop() {
             return (ErrorCode)res;
         }
 
-        printf("\xbb");
+        putchar(0);
         fwrite(&buf, 1, sizeof(buf), stdout);
         break;
     }
@@ -103,7 +103,6 @@ int main() {
         case SUCCESS:
             continue;
         default:
-            putchar(0xaa);
             putchar((uint8_t)code);
         }
         fflush(stdout);

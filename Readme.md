@@ -43,13 +43,13 @@ the returned buffer is always 513 bytes large
 
 #### Success Response
 
-0xbb + payload
+0x00 + payload
 
 the payload depends on the sent packet. the payload may be zero bytes long.
 
 #### Error Response
 
-0xaa + error_code
+error_code
 
 Error codes:
 - 0x01 Invalid Packet id / malformed packet
