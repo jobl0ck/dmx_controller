@@ -50,6 +50,7 @@ while True:
     i = i + 1
     r, g, b, _ = hsv_to_rgb((i/(40*2)) % 1, 1, 1, 1)
     r, g, b = int(r*255), int(g*255), int(b*255)
+    print(r, g, b)
     send_cmd_payload(b"\x01\x00\x00" + struct.pack("BBB", r, g, b) + b"\x00"*509)
     time.sleep(1/40)
 

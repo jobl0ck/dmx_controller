@@ -63,15 +63,28 @@ ErrorCode cmd_loop() {
         putchar(0);
         break;
     case 0x02:
-        res = ios[universe_id].blocking_read(&buf);
-        
+        if (ios[universe_id].get_io_mode() == WrappedIO::MANUAL_INPUT) {
+            res = ios[universe_id].blocking_read(&buf);
+            
+            if (res != WrappedIO::SUCCESS) {
+                return (ErrorCode)res;
+            }
+
+            putchar(0);
+            fwrite(&buf, 1, sizeof(buf), stdout);
+        } else {
+            putchar(0);
+            fwrite(ios[universe_id].get_input_universe(), 1, sizeof(universe_buf), stdout);
+        }
+        break;
+    case 0x03:
+        res = ios[universe_id].blocking_wait_for_output();
+            
         if (res != WrappedIO::SUCCESS) {
             return (ErrorCode)res;
         }
 
         putchar(0);
-        fwrite(&buf, 1, sizeof(buf), stdout);
-        break;
     }
 
     return SUCCESS;

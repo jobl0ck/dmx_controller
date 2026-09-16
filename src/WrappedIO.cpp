@@ -2,6 +2,7 @@
 #include "DmxIO.h"
 #include <cstdint>
 #include <hardware/dma.h>
+#include <pico/platform/common.h>
 #include <pico/time.h>
 
 using ErrorCode = WrappedIO::ErrorCode;
@@ -74,15 +75,33 @@ ErrorCode WrappedIO::blocking_read(universe_buf* buf) {
     // due to timeout functionality, we cannot use the normal implementation
 
     _io.read_async((uint8_t*) buf);
+    unsigned long start_ms = to_ms_since_boot(get_absolute_time());
 
-    unsigned long start = _io._last_packet_timestamp;
-    while (_io._last_packet_timestamp == start) {
+    unsigned long start_packet_time = _io._last_packet_timestamp;
+    while (_io._last_packet_timestamp == start_packet_time) {
         tight_loop_contents();
-        if (to_ms_since_boot(get_absolute_time()) - start > 500) {
-            dma_channel_abort(_io._dma);
+        if (to_ms_since_boot(get_absolute_time()) - start_ms > 500) {
+            //dma_channel_abort(_io._dma); // this could be bricking something maybe?
             return READ_TIMEOUT_REACHED; // timout after 500ms
         }
     }
     
+    return SUCCESS;
+}
+
+ErrorCode WrappedIO::blocking_wait_for_output() {
+    if (_current_mode != OUTPUT) {
+        return INVALID_UNIVERSE_MODE;
+    }
+
+    unsigned long start = to_ms_since_boot(get_absolute_time());
+
+    while (_io.busy()) {
+        tight_loop_contents();
+        if (to_ms_since_boot(get_absolute_time()) - start > 500) {
+            return READ_TIMEOUT_REACHED;
+        }
+    }
+
     return SUCCESS;
 }

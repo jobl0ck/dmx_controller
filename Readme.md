@@ -41,6 +41,14 @@ when in auto input mode, this immediately responds with the current buffer conte
 when in manual input mode, this causes a blocking read and responds with the read buffer. This should be only used minimally for example for RDM stuff. The blocking read has a 500ms timeout.
 the returned buffer is always 513 bytes large
 
+#### Wait for not busy
+
+0x03 + universe_id
+
+blocking wait until the universe is not considered to be busy / writing data
+this is to be used for rdm transfers only.
+it has a timout of 500ms as well.
+
 #### Success Response
 
 0x00 + payload

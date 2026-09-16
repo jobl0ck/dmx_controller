@@ -47,6 +47,8 @@ class WrappedIO {
 
     ErrorCode send(universe_buf* buf);
     ErrorCode blocking_read(universe_buf* buf);
+
+    ErrorCode blocking_wait_for_output();
 };
 
 void _callback(DmxIO* raw_io);
