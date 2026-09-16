@@ -11,5 +11,6 @@ pkgs.mkShell {
 
   shellHook = ''
     export PICO_SDK_PATH="$PWD/lib/pico-sdk"
+    export PKG_CONFIG_PATH=${pkgs.libudev}
     '';
 }
